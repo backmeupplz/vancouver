@@ -8,7 +8,7 @@ RUN mkdir src && echo 'fn main() {}' > src/main.rs && touch src/lib.rs && cargo 
 COPY src src
 RUN touch src/main.rs src/lib.rs && cargo build --release --locked && mkdir /data
 
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 COPY --from=build /src/target/release/vancouver-live /usr/local/bin/vancouver-live
 # the volume on /data starts out owned by nobody, so the service never runs as root
 COPY --from=build --chown=65534:65534 /data /data
