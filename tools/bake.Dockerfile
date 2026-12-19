@@ -3,7 +3,7 @@
 FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim@sha256:e5b65587bce7de595f299855d7385fe7fca39b8a74baa261ba1b7147afa78e58
 RUN apt-get update && apt-get install -y --no-install-recommends osmium-tool curl rsync ca-certificates && rm -rf /var/lib/apt/lists/*
 # node 22 (Debian's 18 can't load the page's ES modules for tools/drawn_check.mjs)
-COPY --from=node:22.24.0-bookworm-slim@sha256:33e98153370617144233984251c9a2cb01784ecedc8dad02f5f79c68ad6c247c /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:22.24.0-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e /usr/local/bin/node /usr/local/bin/node
 ENV UV_LINK_MODE=copy UV_CACHE_DIR=/cache/uv
 RUN uv pip install --system numpy scipy pillow shapely rasterio osmium pyproj "laspy[lazrs]"
 WORKDIR /w
