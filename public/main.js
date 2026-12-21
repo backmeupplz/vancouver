@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { MapControls } from './vendor/MapControls.js'
 import { createCity, loadPlugins, pluginModules } from './city.js'
+import { sendFeedback } from './core/feedback.js'
 import { Tiles, holed, holedTrees } from './core/tiles.js'
 import { groundMaterial, roadMaterial, buildingMaterial, aoMaterial, treeAtlas, treeMaterial, night, late, surface, occluder } from './core/materials.js'
 import { StreetLights } from './core/lights.js'
@@ -797,4 +798,8 @@ $('#hint').hidden = false
     else if (!on && placed) { placed = 0; el.style.top = '' }
   }, 100)
 }
-loadPlugins(city, plugins)
+// Feedback (core/feedback.js): last in the toolbar (phones: on the dock, next to the games); About has a link too
+loadPlugins(city, plugins).then(() => {
+  city.ui.addButton({ label: 'Feedback', icon: '✉️', title: 'Send feedback by email', dock: true, onClick: () => sendFeedback(city.ui.toasts) })
+})
+$('#aboutFeedback').onclick = (e) => { e.preventDefault(); sendFeedback(city.ui.toasts) }

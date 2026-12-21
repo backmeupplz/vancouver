@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1016">
+<meta name="build" content=""><!-- the commit, filled in by the Dockerfile (the feedback email names it) -->
 <title>Vancouver in code</title>
 <meta name="description" content="An isometric Vancouver drawn entirely in code from OpenStreetMap: every building, street, marina and tree from Stanley Park to Queen Elizabeth Park.">
 <meta property="og:type" content="website">
@@ -73,11 +74,18 @@
   #tools button { font: inherit; color: var(--text); background: none; border: 0; border-radius: 7px; padding: 6px 10px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
   #tools button:hover, #tools button[aria-expanded="true"], #tools button[aria-pressed="true"] { background: rgba(255, 255, 255, 0.1); }
   #tools .ic:empty { display: none; }
+  /* the toolbar never runs over the title bar (--bar-r: where it ends, the script below; its online count makes it longer):
+     when it doesn't fit (#tools.tight, the script below) the buttons with an icon show just the icon (not a reading:
+     the level, the weather), and if that is still too long it scrolls sideways (a mouse wheel too) */
+  html:not(.compact) #tools { max-width: calc(100% - var(--bar-r, 224px) - 32px); overflow-x: auto; scrollbar-width: none; }
+  html:not(.compact) #tools::-webkit-scrollbar { display: none; }
+  html:not(.compact) #tools.tight button[data-name=""] .ic:not(:empty) + .lb { display: none; }
   .tool-panel { z-index: 21; padding: 12px 14px; width: min(300px, calc(100% - 24px)); max-height: calc(100% - 120px); overflow-y: auto; box-sizing: border-box; }
   .sheet-x, .sheet-grip { display: none; }
   /* one column for whatever pops up (city.ui.toasts): the toast, then a plugin's own pops (progress) */
   #toasts { position: fixed; left: 50%; top: calc(var(--st) + 52px); transform: translateX(-50%); z-index: 40; display: flex; flex-direction: column; align-items: center; gap: 6px; width: max-content; max-width: calc(100% - 24px); pointer-events: none; }
   body.dlv-on #toasts { top: calc(var(--st) + 122px); } /* in a game: under the cards at the top (the order board, the fare, the trail) */
+  .fb-pop { pointer-events: auto; } .fb-pop pre { margin: 6px 0 0; font: inherit; text-align: left; white-space: pre-wrap; } .fb-pop button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
   .toast { position: static; padding: 8px 14px; max-width: 100%; box-sizing: border-box; text-align: center; }
   #credits { bottom: var(--sb) !important; }
   /* the first visit's start card (city.js makeStart): bottom left, over the music; on phones over the dock */
@@ -189,6 +197,8 @@
   <div id="gfx" role="group" aria-label="Graphics quality"><button type="button" data-q="auto" aria-pressed="true">Auto</button><button type="button" data-q="high" aria-pressed="false">High</button><button type="button" data-q="low" aria-pressed="false">Low</button><span></span></div></div>
   <h2>Code</h2>
   <p><a href="https://git.borodutch.com/backmeupplz/vancouver">Source code</a> · <a href="https://git.borodutch.com/backmeupplz/vancouver/src/branch/main/PLUGINS.md">Write a plugin</a></p>
+  <h2>Feedback</h2>
+  <p><a id="aboutFeedback" href="mailto:support@borodutch.com">Send feedback…</a></p>
 </div>
 <div id="tools" class="panel" hidden></div>
 <a id="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
@@ -208,6 +218,15 @@
   // phones: html.compact (narrow, or a touch screen in landscape) switches the layout, see the CSS above
   const compact = () => document.documentElement.classList.toggle('compact', innerWidth <= 600 || document.documentElement.classList.contains('embed') || (matchMedia('(pointer: coarse)').matches && innerHeight <= 500))
   compact(); addEventListener('resize', compact)
+  const titleBar = document.getElementById('bar'), toolbar = document.getElementById('tools')
+  const fitTools = () => {
+    document.documentElement.style.setProperty('--bar-r', `${Math.round(titleBar.getBoundingClientRect().right)}px`)
+    toolbar.classList.remove('tight'); toolbar.classList.toggle('tight', toolbar.scrollWidth > toolbar.clientWidth)
+  }
+  new ResizeObserver(fitTools).observe(titleBar)
+  new MutationObserver(fitTools).observe(toolbar, { childList: true, subtree: true, characterData: true })
+  addEventListener('resize', fitTools)
+  toolbar.addEventListener('wheel', (e) => { if (!e.deltaX && toolbar.scrollWidth > toolbar.clientWidth) { toolbar.scrollLeft += e.deltaY; e.preventDefault() } }, { passive: false })
   // the on-screen keyboard: --vv-h / --vv-top are the visible part of the page, so sheets with an input keep it in view
   const vv = window.visualViewport
   if (vv) {
