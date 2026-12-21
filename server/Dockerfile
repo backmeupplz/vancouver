@@ -9,6 +9,8 @@ COPY src src
 RUN touch src/main.rs src/lib.rs && cargo build --release --locked && mkdir /data
 
 FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+# the base image can lag Alpine's security fixes (busybox CVEs, #1788): take them whenever this layer rebuilds
+RUN apk upgrade --no-cache
 COPY --from=build /src/target/release/vancouver-live /usr/local/bin/vancouver-live
 # the volume on /data starts out owned by nobody, so the service never runs as root
 COPY --from=build --chown=65534:65534 /data /data
