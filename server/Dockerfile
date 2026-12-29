@@ -1,5 +1,5 @@
 # vancouver-live: a static musl binary on Alpine (a shell for the Tugport console). Build context: server/.
-FROM rust:1.100-alpine3.22@sha256:f7a4adc938a20534620b9dc4f109444e28f0f2e23e2ceb913411eeeb94f3e732 AS build
+FROM rust:1.101-alpine3.22@sha256:53a65fe5e99e45cb011baaa6017f72bbdb9c640d818926c2bcf53f0278d31726 AS build
 RUN apk add --no-cache musl-dev
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
