@@ -153,3 +153,9 @@ contributors (CC BY-SA 4.0). HRDEM and MRDEM © Natural Resources Canada (Open G
 Transit data © TransLink. Rendering techniques adapted from [Slop Toronto](https://sloptoronto.ca/) / Slop New York (MIT, © Mr.doob, John
 Fewell; see [THIRD_PARTY.md](THIRD_PARTY.md)): the camera look per time of day and the bloom (`core/look.js`), walls by
 what they face, the canyon shade, street-light placement. Live aircraft: adsb.lol.
+
+## License
+
+The code is [MIT](LICENSE). Vendored and adapted code keeps its own notices in [THIRD_PARTY.md](THIRD_PARTY.md). The map,
+transit and LiDAR data, including what is baked from it into `public/plugins/*/data*` and the tiles, is not covered by MIT:
+it stays under its sources' licenses, credited above.
