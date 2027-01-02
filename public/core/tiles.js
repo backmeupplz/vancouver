@@ -221,7 +221,8 @@ export class Tiles {
     const geo = new THREE.BufferGeometry()
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(new THREE.BufferAttribute(idx, 1))
     geo.computeVertexNormals()
-    const tex = new THREE.TextureLoader().load(url, () => this.onChange?.())
+    const tex = new THREE.Texture() // (1 MB: main.js asks for it once what is on screen is in, not before)
+    this.loadBase = () => new THREE.ImageLoader().load(url, (img) => { tex.image = img; tex.needsUpdate = true; this.onChange?.() })
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4
     const mat = new THREE.MeshLambertMaterial({ map: tex, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 16 })
     // in chunks sharing one vertex buffer, so the camera culls what it doesn't see (a street-level view sees ~1 of 64)

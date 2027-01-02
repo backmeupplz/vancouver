@@ -14,35 +14,19 @@ import { createQuality } from './core/quality.js'
 // as #x,y,s (drawing pixels at 6 px per metre, CSS px per drawing px).
 const $ = (s) => document.querySelector(s)
 const loadingEl = $('#loading')
-const status = (t, frac) => { loadingEl.querySelector('.step').textContent = t; if (frac !== undefined) loadingEl.querySelector('.fill').style.width = `${Math.round(frac * 100)}%` }
-addEventListener('error', (e) => { if (/WebGL unavailable/.test(e.message)) return; loadingEl?.classList.add('error'); if (loadingEl?.isConnected) status(`Something went wrong: ${e.message}`) })
+addEventListener('error', (e) => { if (loadingEl.isConnected && !stillCity()) loadingEl.querySelector('.step').textContent = `Something went wrong: ${e.message}` })
 
 let city = null // the plugin host (city.js)
 let dirty = true // render on demand: only when something changed
 let shadowStale = false, lampsStale = false, lastShadow = 0 // new tiles refresh the shadow map, at most twice a second
 const mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 700
 
-// No WebGL (hardware acceleration off, an old or locked-down browser): say so plainly and stop
-function noWebGL(detail) {
-  loadingEl.classList.add('error')
-  loadingEl.querySelector('.card').innerHTML = `
-    <div class="title">Vancouver in code needs WebGL</div>
-    <p class="step" style="text-align:left;line-height:1.5">This browser couldn't start 3D graphics (WebGL 2), which the map needs. Usually one of these fixes it:</p>
-    <ul class="step" style="text-align:left;line-height:1.5;padding-left:18px;margin:0 0 12px">
-      <li>Turn on hardware acceleration (Chrome/Edge/Brave: Settings → System; Firefox: Settings → Performance), then restart the browser.</li>
-      <li>Update the browser or your graphics drivers, or try a current Chrome, Firefox or Safari.</li>
-      <li>Check <a href="https://get.webgl.org/webgl2/" target="_blank" rel="noopener">get.webgl.org/webgl2</a>: if the cube doesn't spin there, WebGL is blocked on this device.</li>
-    </ul>
-    <p class="step" style="font-size:11px;opacity:.7">${detail ? String(detail).replace(/[<&>]/g, '') : ''}</p>`
-  throw new Error('WebGL unavailable')
-}
-{
-  const probe = document.createElement('canvas').getContext('webgl2')
-  if (!probe) noWebGL('WebGL 2 is not available in this browser.')
-  probe.getExtension('WEBGL_lose_context')?.loseContext()
-}
+// index.html found WebGL before it asked for this file; if it still can't start, or its context goes while the city
+// loads, the page shows a picture of the city instead (still.js) and everything here stops
+const stillCity = () => document.documentElement.classList.contains('still')
 let renderer
-try { renderer = new THREE.WebGLRenderer({ antialias: false, canvas: $('canvas'), powerPreference: 'high-performance' }) } catch (e) { noWebGL(e.message) }
+try { renderer = new THREE.WebGLRenderer({ antialias: false, canvas: $('canvas'), powerPreference: 'high-performance' }) } catch (e) { window.still(); throw e }
+$('canvas').addEventListener('webglcontextlost', () => { if (loadingEl.isConnected && !loadingEl.classList.contains('done')) window.still() })
 const quality = createQuality(renderer.getContext(), (t) => applyQuality(t)) // Auto / High / Low (core/quality.js)
 let PR = Math.min(devicePixelRatio, quality.tier.pixelRatio)
 renderer.setPixelRatio(PR)
@@ -80,28 +64,29 @@ const mats = { ground: groundMaterial(), road: roadMaterial(), paint: roadMateri
 // the overview tiles' own (tiles.js holed): a street-level view sees them past the detail tiles, and not where those show
 const farMats = { ground: holed(groundMaterial(true)), road: holed(roadMaterial()), paint: mats.paint, building: holed(buildingMaterial(true)), tree: holedTrees(mats.tree) }
 const lights = new StreetLights() // night lights: lamps and shop windows (core/lights.js)
-let lightStale = true
+let lightStale = true, firstTile
+const tileUp = new Promise((ok) => { firstTile = ok })
 const tiles = new Tiles({
   scene, treeScene, mats, farMats, lights,
   // shadows follow new tiles at most twice a second; a tile that loads hidden changes neither them nor the picture
   // (t: the tile that came or went; one outside the shadow map's square, with room for a tower's shadow, leaves the shadows be:
   // a street-level view's overview tiles kept redrawing them, and the night lights with them, twice a second)
   onChange: (shown = true, t) => { dirty = true; if (shown) { if (!t || nearShadows(t)) shadowStale = true; else if (!t.level) lampsStale = true; trees3d?.changed() } }, // (a detail tile brings its lamps)
-  onLoad: (t) => city?.emit('tile:load', tileInfo(t)),
+  onLoad: (t) => { firstTile(); city?.emit('tile:load', tileInfo(t)) },
   onUnload: (t) => { trees3d?.changed(); city?.emit('tile:unload', tileInfo(t)) },
 })
 const trees3d = new Trees3D({ scene, tiles, treeMaterial: mats.tree }) // real trees near a perspective camera
 tiles.cached = quality.tier.cached; trees3d.share = quality.tier.trees3d; trees3d.fine = quality.tier.detail; mats.ao.visible = quality.tier.detail // (the wall-foot shade: High)
 const tileInfo = (t) => ({ level: t.level, i: t.i, j: t.j, ox: t.ox, oy: t.oy, size: t.level ? 4096 : 1024, graph: t.graph, terrain: t.terrain, footprints: t.footprints, overhangs: t.overhangs, signs: t.signs, water: t.water,
   trees: t.trees ? { pos: t.trees.geometry.attributes.iPos.array, size: t.trees.geometry.attributes.iSize.array } : null })
-status('Loading the map…', 0.05)
-const plugins = pluginModules() // (fetched alongside the tiles; started at the end)
+const plugins = pluginModules(tileUp) // (started at the end)
 const index = await tiles.init()
+loaded(0.24) // (index.html: the blocks of the loading screen)
 const [LAT_O, LON_O] = index.origin, [KX, KY] = index.k
 const ll = (lat, lon) => [(lon - LON_O) * KX, (lat - LAT_O) * KY]
 // a plugin's exported `masks` (rings of [lat, lon], PLUGINS.md) reach the tile workers before they build, so the tiles
 // under them are built once, without the generic buildings (from the plugin's start they were built twice)
-tiles.holdBuilds(plugins.then((l) => Promise.allSettled(l.map(([, m]) => m.then((m) => { for (const r of m.masks || []) tiles.addMask(r.map(([lat, lon]) => ll(lat, lon))) })))))
+tiles.holdBuilds(plugins.then((l) => Promise.allSettled(l.filter(([, , masks]) => masks).map(([, m]) => m.then((m) => { for (const r of m.masks || []) tiles.addMask(r.map(([lat, lon]) => ll(lat, lon))) })))))
 const zAt = (x, n, raw) => tiles.heightAt(x, n, raw)
 
 // ---------- camera ----------
@@ -676,6 +661,7 @@ function applyQuality(t) { // a new tier (core/quality.js)
 // ---------- frame loop ----------
 let lastFrame = performance.now(), drew = false, cpu = 0, frameMs = 16.7 // (frameMs: drawn back to back, smoothed, for #perf)
 function loop(now) {
+  if (stillCity()) return
   requestAnimationFrame(loop)
   const t0 = performance.now()
   if (!own) controls.update()
@@ -746,14 +732,16 @@ window.view = { farFaces: () => farFaces, cam, controls, setView, zAt, renderer,
 // ---------- loading screen: until what's on screen has arrived ----------
 await new Promise((ok) => {
   const tick = () => {
+    if (stillCity()) { for (const w of tiles.workers) w.terminate(); return } // (the context was lost: nothing below runs)
     const p = tiles.progress()
-    status('Loading the map…', 0.1 + 0.9 * p)
+    loaded(0.24 + 0.76 * p)
     if (p >= 1 && tiles.tiles.size) ok(); else setTimeout(tick, 100)
   }
   tick()
 })
-status('Ready', 1)
 tiles.rush = false
+tiles.loadBase?.()
+firstTile() // (should none have come: a view off the map)
 settle() // from now on frame times measure the GPU (adaptive resolution)
 requestAnimationFrame(() => loadingEl.classList.add('done'))
 setTimeout(() => loadingEl.remove(), 800)

@@ -361,16 +361,21 @@ function makeUI(startCard) {
 }
 
 // Plugins listed in plugins/index.json, plus ?plugin=<path> for local development (same origin only).
-// The modules are all fetched at once, from page start (pluginModules(): [path, module promise] pairs; one after
-// another they were 33 round trips), and started in the list's order once the city is up (loadPlugins).
-export async function pluginModules() {
+// pluginModules(): [path, module promise, masks?] each, started in the list's order once the city is up (loadPlugins).
+// Those with `masks` (the tiles are built without what is under them, PLUGINS.md) are fetched at once; the rest, some
+// 400 KB, together when `later` settles (the first tile is up: until then they held up the map's own files).
+export async function pluginModules(later) {
   const list = await fetch('plugins/index.json').then((r) => r.json()).catch(() => [])
   for (const p of new URLSearchParams(location.search).getAll('plugin')) {
     const u = new URL(p, location.href)
-    if (u.origin === location.origin) list.push(u.pathname)
+    if (u.origin === location.origin) list.push({ path: u.pathname, masks: true })
     else console.warn('plugin from another origin ignored:', p)
   }
-  return list.map((path) => { const m = import(new URL(path, location.href).href); m.catch(() => {}); return [path, m] }) // (an error: loadPlugins reports it)
+  return list.map((p) => {
+    const path = p.path || p, get = () => import(new URL(path, location.href).href), m = p.masks ? get() : Promise.resolve(later).then(get)
+    m.catch(() => {}) // (an error: loadPlugins reports it)
+    return [path, m, !!p.masks]
+  })
 }
 export async function loadPlugins(city, mods = pluginModules()) {
   const loaded = []

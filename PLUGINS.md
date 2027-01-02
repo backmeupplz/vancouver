@@ -16,7 +16,7 @@ export default function hello(city) {
 }
 ```
 
-Turn it on by adding its path to `public/plugins/index.json`, or try it locally with
+Turn it on by adding its path to `public/plugins/index.json` (`{ "path": …, "masks": true }` if it exports `masks`), or try it locally with
 `http://localhost:PORT/?plugin=plugins/hello/index.js` (same-origin paths only).
 
 ## Rules of the road

@@ -1,0 +1,49 @@
+/* Loaded only where the city can't be drawn: html.still is the picture to drag (still.js), the rest is for a browser without JavaScript */
+.still main { display: block; position: fixed; inset: 0; overflow: hidden; background: #005078; outline-offset: -4px; }
+.still main:focus-visible { outline: 3px solid var(--accent); }
+.still .sheet { position: absolute; left: 0; top: 0; width: 4800px; height: 3000px; transform-origin: 0 0; cursor: grab; touch-action: none; }
+.still .held .sheet { cursor: grabbing; }
+.still .sheet img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.still .night { opacity: 0; transition: opacity .9s; }
+.still .dark .night { opacity: 1; }
+.still #gfxBox, .still #hint, .still #tools, .still #perf { display: none; }
+.still #osm { display: block; position: fixed; left: auto; right: calc(var(--sr) + 158px); bottom: calc(var(--sb) + 16px); top: auto; z-index: 15; min-height: 0; color: #fff; font-size: 12px; text-decoration: none; text-shadow: 0 1px 3px #000; }
+.still #about { user-select: text; -webkit-user-select: text; }
+
+.note { box-sizing: border-box; user-select: text; -webkit-user-select: text; }
+.note h2 { margin: 0; font-weight: 750; line-height: 1.12; letter-spacing: -.02em; color: #fff; text-wrap: balance; }
+.note p { margin: .6em 0 0; line-height: 1.45; }
+/* printed on the water, it moves and grows with the map */
+.printed .note { position: absolute; left: 0; top: 0; width: 21em; background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; transform-origin: 0 0; pointer-events: none; }
+.printed .note h2 { font-size: 2.05em; }
+.printed .note p { color: #e6f2f8; }
+.printed .note-x { display: none; }
+main:not(.printed) .note { left: var(--sl); bottom: var(--sb); width: min(400px, calc(100% - var(--sl) - var(--sr))); padding: 18px 20px 20px; font-size: 16px; z-index: 16; background: rgba(11, 16, 22, .88); }
+main:not(.printed) .note h2 { font-size: 22px; padding-right: 36px; }
+.note-x { position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); font: 24px/1 system-ui, sans-serif; cursor: pointer; }
+
+.zoom { right: var(--sr); bottom: var(--sb); display: flex; padding: 4px; gap: 2px; z-index: 17; }
+.zoom button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 7px; padding: 0; background: none; color: var(--text); cursor: pointer; }
+.zoom button:hover { background: rgba(255, 255, 255, .12); }
+.zoom svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.zoom [aria-pressed=false] svg + svg, .zoom [aria-pressed=true] svg:first-child { display: none; }
+.still :is(button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* phones: the buttons stand under the title bar, the card has the bottom */
+.compact .zoom { top: calc(var(--st) + 52px); bottom: auto; flex-direction: column-reverse; }
+.compact.still #osm { left: auto; right: calc(var(--sr) + 4px); top: var(--st); bottom: auto; line-height: 44px; }
+.embed .note p { display: none; }
+@media (prefers-reduced-motion: reduce) { .still .night { transition: none; } }
+
+/* no JavaScript: one page, the title on the water, the picture, then the panel's text and credits */
+html:not(.still), html:not(.still) body { height: auto; overflow: auto; font-size: 16px; }
+html:not(.still) body { display: flex; flex-direction: column; user-select: text; -webkit-user-select: text; touch-action: auto; line-height: 1.55; }
+html:not(.still) :is(canvas, #loading, #tools, #perf, #hint, #gfxBox, #aboutBtn, #full, #osm, .sheet-x) { display: none; }
+html:not(.still) picture img { display: block; width: 100%; height: auto; }
+html:not(.still) #bar { order: -1; position: static; max-width: none; padding: 20px; background: none; border: 0; }
+html:not(.still) #bar h1 { margin: 0; font-size: clamp(30px, 4.6vw, 84px); line-height: 1; font-weight: 750; letter-spacing: -.025em; white-space: normal; }
+@media (min-width: 800px) { html:not(.still) #bar { position: absolute; left: 2.6vw; top: 21vw; width: 24vw; padding: 0; } }
+html:not(.still) #about, html:not(.still) #about[hidden] { display: block; position: static; width: auto; max-width: 720px; max-height: none; margin: 0 auto; padding: 32px 20px 56px; background: none; border: 0; }
+html:not(.still) #about :is(p, ul) { color: #b6c4d2; }
+html:not(.still) #about p:first-of-type { font-size: 20px; color: var(--text); }
+html:not(.still) #about p:nth-of-type(4) { display: none; } /* how to move the map */
+html:not(.still) #about h2 { margin: 28px 0 8px; font-size: 20px; text-transform: none; letter-spacing: 0; color: var(--text); }

@@ -32,8 +32,8 @@ try {
       await page.waitForFunction(() => document.querySelector('#perf').classList.contains('busy'), null, { timeout: 8000, polling: 100 }).catch(() => {})
       await page.waitForTimeout(500); await page.screenshot({ path: `${o.shots}/${tag}-${name}-loading.png` })
     }
-    // wait for a busy spell, then 3 s of calm
-    await page.waitForFunction(() => { const s = window.__s, n = s.length; return n > 80 && s.some((x) => x[1]) && s.slice(-60).every((x) => !x[1] && !x[2]) }, null, { timeout: 240000, polling: 500 }).catch(() => {})
+    // wait for a busy spell of this phase's own, then 3 s of calm
+    await page.waitForFunction((f) => { const s = window.__s.slice(f); return s.length > 80 && s.some((x) => x[1]) && s.slice(-60).every((x) => !x[1] && !x[2]) }, name === 'map' ? 0 : from, { timeout: 240000, polling: 500 }).catch(() => {})
         const s = await page.evaluate((f) => window.__s.slice(f), name === 'map' ? 0 : from).catch(() => [])
     const fails = []
     const b0 = s.findIndex((x) => x[1])

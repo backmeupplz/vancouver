@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import fs from 'node:fs'
 import os from 'node:os'
-const { chromium } = createRequire('/Users/borodutch/code/agentboard/')('playwright')
+const { chromium } = createRequire('/Users/borodutch/code/quilcast/')('playwright')
 export const SIZES = { phone: [390, 844, 3], 'phone-land': [844, 390, 3] }
 
 export function args(argv, flags) { // --k v pairs (flags = known keys with defaults) + positionals

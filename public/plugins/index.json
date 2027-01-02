@@ -4,7 +4,7 @@
 "plugins/transit/index.js",
 "plugins/ships/index.js",
 "plugins/planes/index.js",
-"plugins/landmarks/index.js",
+{ "path": "plugins/landmarks/index.js", "masks": true },
 "plugins/drive/index.js",
 "plugins/sail/index.js",
 "plugins/fish/index.js",

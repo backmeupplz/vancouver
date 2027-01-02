@@ -14,6 +14,9 @@ look; PLUGINS.md is the plugin contract. Read the parts you need, not the whole 
 - Long jobs: finish, commit, report. A fresh agent for the next task is cheaper than a long-lived one.
 
 ## Map
+- `public/index.html` the page's shell and its door: the loading screen (five blocks, `loaded(0..1)` raises them; art: `art/blocks.mjs`
+  writes them in), the WebGL probe, then `main.js` or, without WebGL (or when the context is lost while loading), `still.js` +
+  `still.css`: pictures of the city (`public/still/`, `sh art/still.sh`) to drag and zoom. The share image: `art/og.html`
 - `public/main.js` render loop, post (ink, look/grade, bloom, AA), quality tiers wiring
 - `public/city.js` plugin host (`city.*` API). `public/core/`: `tiles.js` streaming/LOD/pump, `tile-worker.js`
   tile decode + geometry (ground, roads, paint, buildings, trees, crosswalks, tunnels), `materials.js` shaders,
@@ -49,4 +52,4 @@ look; PLUGINS.md is the plugin contract. Read the parts you need, not the whole 
 - Maple leaves (#, progress/leaves.js): `node tools/leaves_check.mjs --tiles https://vancouver.borodutch.com/tiles [--area N | --only 0.1,2.3]` all 144 leaves after their tiles settle them: 12 areas' counts, snapped within 250 m, land ones on a street or path outside buildings, decks and tunnels, sea ones on open water 15 m clear of shore and vessels and connected to the open sea, none within 150 m of another; exits 1 on any (~13 min, a fresh browser per area)
 - Look: `uv run --with pillow python3 tools/sheet.py /tmp/s/sheet.jpg /tmp/s/*.png --cols 3` then view only the sheet
 - Models: `node tools/models.mjs --out /tmp/m --only cars,people --hour 13,22` (the viewer: each code-built model in four views with triangle counts, one PNG per group and hour; groups player, cars, far, people, boats)
-- Both node tools use Playwright from `/Users/borodutch/code/agentboard/`, start their own server, and need `public/tiles` symlinked.
+- Both node tools use Playwright from `/Users/borodutch/code/quilcast/`, start their own server, and need `public/tiles` symlinked.

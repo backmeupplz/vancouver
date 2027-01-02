@@ -7,7 +7,7 @@
 import { mkdirSync } from 'node:fs'
 import { args, server } from './pw.mjs'
 import { createRequire } from 'node:module'
-const { chromium } = createRequire('/Users/borodutch/code/agentboard/')('playwright')
+const { chromium } = createRequire('/Users/borodutch/code/quilcast/')('playwright')
 const [o] = args(process.argv.slice(2), { out: '.', only: '', hour: '13,22', rain: 0, cell: '340x230' })
 mkdirSync(o.out, { recursive: true })
 

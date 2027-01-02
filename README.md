@@ -126,7 +126,8 @@ isoworld's [Isometric Vancouver](https://vancouver.isoworld.xyz/).
 `public/` is the site (nginx, `Dockerfile`; Tugport `borodutch/vancouver` auto-deploys `main`, with the tiles on a
 volume). `public/main.js` sets up the camera, light, shadows, the ink outline pass and render-on-demand;
 `public/core/` streams tiles for what is on screen, builds their geometry in Web Workers and draws ground, roads,
-facades and trees with procedural shaders, crisp at any zoom. Detail stays where it shows: the ground follows the terrain to
+facades and trees with procedural shaders, crisp at any zoom. While it loads, five blocks rise out of the water as its parts arrive; a browser without WebGL gets pictures of
+the city, rendered by the same code, to drag and zoom (`public/still.js`). Detail stays where it shows: the ground follows the terrain to
 25 cm on the map and to 5 cm up close (zoom 0.3 and street level), its polygons welded where they meet so no crack opens between them, and each wall's balcony fronts and railings are one
 sheet the shader draws every floor on. Parking lots and kerbs get parked cars, and walls a soft shade on the ground at
 their feet. At night street lamps (OpenStreetMap's, else placed along the lit streets) and the storefronts facing a
